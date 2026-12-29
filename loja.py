@@ -8,7 +8,7 @@ from html import escape
 from secrets import token_hex
 
 from fichas import (
-    CAMPOS, CAMPOS_OBRIGATORIOS, aplicar_rotulos, formatar_txt_ebooks,
+    CAMPOS, CAMPOS_OBRIGATORIOS, COLUNAS_TXT_RESUMIDAS, aplicar_rotulos, formatar_txt_ebooks,
     ler_aviso, ler_campo, mostrar_ficha, rotulos_txt_ebooks,
 )
 from menus import botao, formatar_valor
@@ -601,7 +601,6 @@ class Loja:
             if not categoria:
                 exemplo += "\nPreço: 20"
             exemplo_colunas = (
-                "titulo|edicao|publicacao|acesso|idioma|editora|categoria|formato|preco\n"
                 "Atlas da leitura|2ª edição|2024|https://exemplo.com/atlas|Português|"
                 "Editora Exemplo|Ficção|EPUB|20"
             )
@@ -609,8 +608,9 @@ class Loja:
             self.telegram.enviar(
                 comprador, "📄 Envie um TXT em UTF-8 com um rótulo por linha. Separe os ebooks com uma linha vazia."
                 f"\n\n{preco}\n\n{exemplo}"
-                "\n\n📋 Formato de 9 colunas com |. Inclua o cabeçalho na primeira linha "
-                f"e coloque um ebook por linha.{nota_preco}\n\n{exemplo_colunas}",
+                "\n\n📋 Formato de 9 colunas com |. Coloque um ebook por linha. O cabeçalho é opcional."
+                f"{nota_preco}\n\nOrdem das colunas:\n{'|'.join(COLUNAS_TXT_RESUMIDAS)}\n\n"
+                f"Exemplo sem cabeçalho:\n{exemplo_colunas}",
                 [[botao("‹ Voltar ao admin", "adm")]],
             )
         elif acao == "adm-confirmar-txt":
