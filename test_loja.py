@@ -265,6 +265,18 @@ class TesteLoja(unittest.TestCase):
         )
         self.assertEqual(len(produtos), 2)
 
+    def test_admin_importa_codigo_de_acesso_sem_url(self):
+        self.clique(10, "adm-formatar-txt")
+        self.telegram.baixar_arquivo.return_value = (
+            "Codigo do ebook|Edição digital|2026|codigo-ebook-001|Português|"
+            "Editora Exemplo|Ficção|EPUB|20"
+        ).encode()
+        self.mensagem(10, document={"file_name": "ebooks.txt", "file_id": "TXT-DE-TESTE"})
+        confirmar = self.telegram.enviar.call_args.args[2][0][0]["callback_data"]
+        self.clique(10, confirmar)
+        ficha = json.loads(self.carteira.produtos()[0]["ficha"])
+        self.assertEqual(ficha["acesso"]["valor"], "codigo-ebook-001")
+
     def test_admin_importa_nove_colunas_sem_cabecalho(self):
         self.clique(10, "adm-formatar-txt")
         self.telegram.baixar_arquivo.return_value = (

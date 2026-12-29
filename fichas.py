@@ -2,7 +2,6 @@ import json
 import re
 import unicodedata
 from html import escape
-from urllib.parse import urlsplit
 
 from menus import formatar_valor
 
@@ -11,7 +10,7 @@ CAMPOS = {
     "titulo": ("💳", "Título", "Título do ebook | Atlas das histórias", set()),
     "edicao": ("🔢", "Edição", "Versão | 2ª edição", {"edicao", "versao", "volume", "ano"}),
     "publicacao": ("📅", "Publicação", "Data de publicação | 17/07/2026", {"data", "publicacao", "lancamento", "ano"}),
-    "acesso": ("🔐", "Acesso", "Link de leitura | https://exemplo.com/livros/atlas",
+    "acesso": ("🔐", "Acesso", "Código ou link de acesso | codigo-do-ebook-001",
                {"acesso", "link", "leitura", "ler", "baixar"}),
     "idioma": ("🏳️", "Idioma", "Idioma da leitura | Português", {"idioma", "lingua", "linguagem"}),
     "editora": ("🏦", "Editora", "Selo editorial | Livros do Sul", {"editora", "selo", "editorial", "editor"}),
@@ -48,17 +47,8 @@ def ler_campo(chave, entrada):
         raise ValueError("Preencha o texto do campo.")
     rotulo = ler_rotulo(chave, rotulo)
     if chave == "acesso":
-        try:
-            url = urlsplit(valor)
-            valido = (
-                len(valor) <= 256 and url.scheme == "https" and bool(url.hostname)
-                and "." in url.hostname and url.username is None and url.password is None
-                and not any(letra.isspace() or ord(letra) < 32 for letra in valor)
-            )
-        except ValueError:
-            valido = False
-        if not valido:
-            raise ValueError("Envie um link HTTPS de acesso ao ebook.")
+        if len(valor) > 256 or any(ord(letra) < 32 for letra in valor):
+            raise ValueError("Use um código de acesso com até 256 caracteres.")
     elif chave == "idioma":
         if len(valor) > 40 or any(
             not (letra.isalpha() or letra in " /-()," or 0x1F1E6 <= ord(letra) <= 0x1F1FF)
