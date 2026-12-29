@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Lume · Loja de ebooks{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='lume.css') }}">
+  <script src="{{ url_for('static', filename='lume.js') }}" defer></script>
+</head>
+<body>
+  <header class="topo">
+    <nav class="moldura navegacao" aria-label="Principal">
+      <a class="marca" href="{{ url_for('catalogo') }}" aria-label="Lume, início"><span class="sol" aria-hidden="true"></span>lume<span class="ponto">.</span></a>
+      {% block navegar %}<a class="nav-link" href="#pacotes">Pacotes de ebooks <span class="seta seta-diagonal" aria-hidden="true"></span></a>{% endblock %}
+    </nav>
+  </header>
+  {% if simulacao %}
+    <div class="demonstracao">Modo de demonstração · Nenhum Pix real é gerado</div>
+  {% endif %}
+  {% block conteudo %}{% endblock %}
+  <footer class="rodape moldura">
+    <a class="marca" href="{{ url_for('catalogo') }}" aria-label="Lume, início"><span class="sol" aria-hidden="true"></span>lume<span class="ponto">.</span></a>
+    <span>Pagamento via Pix · GladePay</span>
+  </footer>
+</body>
+</html>

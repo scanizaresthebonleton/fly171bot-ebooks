@@ -1,0 +1,9 @@
+[
+  {
+    "id": "pacote-exemplo",
+    "titulo": "Biblioteca Essencial",
+    "descricao": "Uma seleção de ebooks em um só lugar, com acesso pelo grupo privado no Telegram.",
+    "valor": 2000,
+    "grupo": -1001234567890
+  }
+]

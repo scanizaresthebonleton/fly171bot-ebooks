@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Página indisponível · Lume{% endblock %}
+{% block navegar %}<a class="nav-link" href="{{ url_for('catalogo') }}">Voltar à loja</a>{% endblock %}
+{% block conteudo %}
+<main class="moldura checkout">
+  <h1>Página indisponível</h1>
+  <a class="botao botao-terracota" href="{{ url_for('catalogo') }}">Voltar à loja <span class="seta seta-diagonal" aria-hidden="true"></span></a>
+</main>
+{% endblock %}

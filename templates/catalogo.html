@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<main>
+  <section class="hero moldura">
+    <div class="hero-texto">
+      <p class="editorial">Livraria digital</p>
+      <h1>A próxima<br>página<br><em>começa aqui.</em></h1>
+      <p class="hero-descricao">Escolha seu pacote de ebooks, pague via Pix e receba o acesso pelo Telegram.</p>
+      <a class="botao botao-escuro" href="#pacotes">Explorar pacotes <span class="seta seta-baixo" aria-hidden="true"></span></a>
+    </div>
+    <div class="hero-imagem">
+      <img src="{{ url_for('static', filename='lume.webp') }}" width="1200" height="800" fetchpriority="high"
+           alt="Leitor digital sobre livros de capa de tecido em tons de terracota">
+    </div>
+  </section>
+  <section class="moldura catalogo" id="pacotes" aria-labelledby="titulo-pacotes">
+    <h2 id="titulo-pacotes">Pacotes de ebooks</h2>
+    <div class="produtos">
+      {% for produto in produtos %}
+      <article class="produto">
+        <div class="capa" aria-hidden="true"><span>✳</span></div>
+        <div class="produto-texto">
+          <h3>{{ produto.titulo }}</h3>
+          {% if produto.descricao %}<p>{{ produto.descricao }}</p>{% endif %}
+        </div>
+        <div class="produto-compra">
+          <strong class="preco">{{ formatar_valor(produto.valor) }}</strong>
+          <form action="{{ url_for('comprar', produto_id=produto.id) }}" method="post">
+            <button class="botao botao-terracota" type="submit">Comprar pacote <span class="seta seta-diagonal" aria-hidden="true"></span></button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% endblock %}

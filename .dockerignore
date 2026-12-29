@@ -1,0 +1,8 @@
+.git
+.venv
+.railway
+node_modules
+__pycache__
+.env
+.env.*
+dados

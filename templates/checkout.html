@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block titulo %}Checkout · Lume{% endblock %}
+{% block navegar %}<a class="nav-link" href="{{ url_for('catalogo') }}#pacotes"><span class="seta seta-voltar" aria-hidden="true"></span> Voltar aos pacotes</a>{% endblock %}
+{% block conteudo %}
+{% set chave = venda.chave_web %}
+{% set conectado = venda.comprador is not none %}
+{% set estado = venda.estado %}
+<main class="moldura checkout"
+      {% if estado in ('novo', 'criando', 'pendente', 'pago') %}
+      data-status-url="{{ url_for('estado', chave=chave) }}" data-estado="{{ estado }}"
+      data-conectado="{{ '1' if conectado else '0' }}"
+      {% endif %}>
+  <h1>Finalizar compra</h1>
+  <div class="checkout-grid">
+    <section class="pagamento painel" aria-labelledby="titulo-pagamento">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-pagamento">Pagamento via Pix</h2>
+        {% if estado == 'pendente' %}<span class="estado estado-pendente">Aguardando Pix</span>
+        {% elif estado == 'pago' %}<span class="estado estado-pago">Confirmado</span>{% endif %}
+      </div>
+      {% if estado == 'novo' %}
+        <p>Gere o Pix e pague pelo app do seu banco com QR Code ou Pix copia e cola.</p>
+        <form action="{{ url_for('gerar_pix', chave=chave) }}" method="post" data-gerar-pix>
+          <button class="botao botao-terracota" type="submit">Gerar Pix <span class="seta seta-diagonal" aria-hidden="true"></span></button>
+        </form>
+      {% elif estado == 'criando' %}
+        <p role="status">Seu Pix ainda está em preparação. Aguarde alguns segundos e tente de novo.</p>
+        <form action="{{ url_for('gerar_pix', chave=chave) }}" method="post" data-gerar-pix>
+          <button class="botao botao-terracota" type="submit">Tentar novamente</button>
+        </form>
+      {% elif estado == 'pendente' %}
+        <div class="area-pix">
+          <img class="qr" src="{{ url_for('qr_pix', chave=chave) }}" width="190" height="190" alt="QR Code da cobrança Pix">
+          <div class="pix-texto">
+            <p>Escaneie o QR Code no app do seu banco ou copie o código Pix.</p>
+            <label for="codigo-pix">Pix copia e cola</label>
+            <input readonly id="codigo-pix" value="{{ venda.pix }}" spellcheck="false" autocomplete="off">
+            <button type="button" class="botao botao-escuro" data-copiar>Copiar código <span class="icone-copiar" aria-hidden="true"></span></button>
+            <span class="feedback-copia" data-feedback role="status"></span>
+          </div>
+        </div>
+        {% if simulacao and conectado %}
+          <form class="teste-pagamento" action="{{ url_for('pagar_teste', chave=chave) }}" method="post">
+            <button class="botao botao-contorno" type="submit">Simular pagamento</button>
+          </form>
+        {% endif %}
+      {% elif estado == 'pago' %}
+        <div class="confirmacao" role="status">
+          <span aria-hidden="true">✓</span>
+          <div>
+            <h3>{{ 'Pagamento de teste confirmado' if simulacao else 'Pix confirmado' }}</h3>
+            {% if simulacao %}
+              <p>O fluxo de liberação do acesso foi simulado.</p>
+            {% elif conectado %}
+              <p>Você receberá o convite na conversa com o bot do Telegram.</p>
+              <a class="link-texto" href="{{ link_bot }}" target="_blank" rel="noopener">Abrir Telegram</a>
+            {% else %}
+              <p>Conecte o Telegram abaixo para receber seu convite.</p>
+            {% endif %}
+          </div>
+        </div>
+      {% else %}
+        <p role="status">{{ 'O prazo para pagar este Pix terminou.' if estado == 'expirado' else 'Esta cobrança foi cancelada.' }}</p>
+        <form action="{{ url_for('comprar', produto_id=venda.produto) }}" method="post">
+          <button class="botao botao-terracota" type="submit">Começar novo pedido <span class="seta seta-diagonal" aria-hidden="true"></span></button>
+        </form>
+      {% endif %}
+    </section>
+    <aside class="resumo painel" aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo">Seu pedido</h2>
+      <div class="item-resumo">
+        <div class="capa capa-menor" aria-hidden="true"><span>✳</span></div>
+        <strong>{{ venda.titulo }}</strong>
+      </div>
+      <div class="total"><span>Total</span><strong class="preco">{{ formatar_valor(venda.valor) }}</strong></div>
+    </aside>
+    {% if estado not in ('expirado', 'cancelado') %}
+    <section class="telegram painel" aria-labelledby="titulo-telegram">
+      <div class="painel-cabecalho">
+        <h2 id="titulo-telegram">Acesso pelo Telegram</h2>
+        {% if conectado %}<span class="estado estado-pago">Conectado</span>{% endif %}
+      </div>
+      {% if conectado %}
+        <p>{{ 'Conta de teste vinculada ao pedido.' if simulacao else 'Sua conta está vinculada ao pedido.' }}</p>
+      {% else %}
+        {% if simulacao %}
+          <p>Vincule uma conta de teste para experimentar como o convite será liberado.</p>
+          <form action="{{ url_for('conectar_teste', chave=chave) }}" method="post">
+            <button class="botao botao-contorno" type="submit">Conectar Telegram de teste</button>
+          </form>
+        {% else %}
+          <p>Abra o bot e toque em <strong>Iniciar</strong>. O bot envia seu convite assim que o Pix for confirmado.</p>
+          <a class="botao botao-contorno" href="{{ link_bot }}" target="_blank" rel="noopener">Conectar Telegram <span class="seta seta-diagonal" aria-hidden="true"></span></a>
+        {% endif %}
+      {% endif %}
+    </section>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
