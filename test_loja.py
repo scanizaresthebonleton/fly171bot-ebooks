@@ -277,6 +277,17 @@ class TesteLoja(unittest.TestCase):
         ficha = json.loads(self.carteira.produtos()[0]["ficha"])
         self.assertEqual(ficha["acesso"]["valor"], "codigo-ebook-001")
 
+    def test_admin_importa_cabecalho_com_acento_e_preco_com_rs(self):
+        self.clique(10, "adm-formatar-txt")
+        self.telegram.baixar_arquivo.return_value = (
+            "Título|Edição|Publicação|Acesso|Idioma|Editora|Categoria|Formato|Preço\n"
+            "Atlas da leitura|Digital|2024|codigo-atlas|Português|Editora Exemplo|Ficção|EPUB|R$ 30"
+        ).encode()
+        self.mensagem(10, document={"file_name": "ebooks.txt", "file_id": "TXT-DE-TESTE"})
+        confirmar = self.telegram.enviar.call_args.args[2][0][0]["callback_data"]
+        self.clique(10, confirmar)
+        self.assertEqual(self.carteira.produtos()[0]["valor"], 3000)
+
     def test_admin_importa_nove_colunas_sem_cabecalho(self):
         self.clique(10, "adm-formatar-txt")
         self.telegram.baixar_arquivo.return_value = (

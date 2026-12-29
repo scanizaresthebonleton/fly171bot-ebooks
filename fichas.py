@@ -129,8 +129,9 @@ def ler_colunas_ebooks(texto):
         for numero, linha in enumerate(texto.splitlines(), 1) if linha.strip()
     ]
     campos = tuple(CAMPOS)
-    if linhas and linhas[0][1][0] == "titulo":
+    if linhas and _normalizar_nome_coluna(linhas[0][1][0]) == "titulo":
         numero, cabecalho = linhas.pop(0)
+        cabecalho = [_normalizar_nome_coluna(valor) for valor in cabecalho]
         permitidos = CAMPOS.keys() | {"preco"}
         if len(set(cabecalho)) != len(cabecalho) or any(chave not in permitidos for chave in cabecalho):
             raise ValueError(f"Linha {numero} · Use chaves de campos conhecidas e sem duplicatas.")
@@ -147,6 +148,26 @@ def ler_colunas_ebooks(texto):
             raise ValueError(f"Linha {numero} · Esperava {len(campos)} colunas, recebi {len(valores)}.")
         registros.append((numero, list(zip(campos, valores))))
     return registros
+
+
+def _normalizar_nome_coluna(valor):
+    valor = unicodedata.normalize("NFKD", valor.strip().casefold())
+    valor = valor.encode("ascii", "ignore").decode()
+    aliases = {
+        "titulo": "titulo",
+        "edicao": "edicao",
+        "publicacao": "publicacao",
+        "acesso": "acesso",
+        "idioma": "idioma",
+        "editora": "editora",
+        "categoria": "categoria",
+        "autor": "autor",
+        "autoria": "autor",
+        "traducao": "traducao",
+        "formato": "formato",
+        "preco": "preco",
+    }
+    return aliases.get(valor, valor)
 
 
 def rotulos_txt_ebooks(rotulos):
@@ -180,9 +201,10 @@ def formatar_txt_ebooks(texto, rotulos, *, preco_categoria=None):
             if chave == "preco":
                 if preco_categoria is not None:
                     continue
-                if not re.fullmatch(r"[0-9]{1,6}", valor) or not int(valor):
+                valor_preco = re.sub(r"^r\$\s*", "", valor.strip(), flags=re.IGNORECASE)
+                if not re.fullmatch(r"[0-9]{1,6}", valor_preco) or not int(valor_preco):
                     raise ValueError(f"Linha {numero} · Informe o preço em reais inteiros maiores que zero, como 20.")
-                preco = int(valor) * 100
+                preco = int(valor_preco) * 100
                 linhas_ficha.append(f"Preço: {formatar_valor(preco)}")
                 continue
             emoji, padrao, _, _ = CAMPOS[chave]
